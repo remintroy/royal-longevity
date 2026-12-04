@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { Language } from "@/data/site";
 import { getDb } from "@/lib/mongodb";
+import { hydrateCatalogue } from "./catalogue";
 import { applyOverrides, CMS_CONTENT_TAG, getOverrides } from "./overrides";
 import {
   cmsLanguages,
@@ -27,7 +28,8 @@ export const LEGACY_OVERRIDES_COLLECTION = "content_overrides";
 
 export type StoredSection = {
   _id: string;
-  value: SectionValue;
+  /** Only the edited fields; see toStoredSectionValue. Documents saved before that hold every field. */
+  value: Record<string, unknown>;
   updatedAt: Date;
 };
 
@@ -388,6 +390,74 @@ export function parseSectionValue(
 }
 
 // ---------------------------------------------------------------------------
+// Storing only what was edited
+
+/** What is stored for a scalar: the edited value, or undefined when it matches the default. */
+function storedScalar(value: ScalarValue, fallback: ScalarValue | undefined) {
+  if (typeof value === "string") {
+    return value === fallback ? undefined : value;
+  }
+  const fallbackText = typeof fallback === "object" ? fallback : undefined;
+  const changed = Object.fromEntries(
+    cmsLanguages
+      .filter((lang) => value[lang] !== fallbackText?.[lang])
+      .map((lang) => [lang, value[lang]]),
+  );
+  return Object.keys(changed).length > 0 ? changed : undefined;
+}
+
+function isSameList(items: ListItemValue[], defaults: ListItemValue[]) {
+  return JSON.stringify(items) === JSON.stringify(defaults);
+}
+
+/**
+ * Reduces a validated section value to the fields that differ from the
+ * defaults. Unedited fields are left out so they keep following the code
+ * defaults, which include live catalogue titles (for example the service names
+ * in the Services overview). Lenient parsing fills the gaps back in on read.
+ */
+export function toStoredSectionValue(
+  schema: SectionSchema,
+  value: SectionValue,
+  defaults: SectionValue,
+): Record<string, unknown> {
+  const stored: Record<string, unknown> = {};
+  for (const field of schema.fields) {
+    const fieldValue = value[field.key];
+    const fallback = defaults[field.key];
+    if (fieldValue === undefined) continue;
+
+    if (field.type !== "list") {
+      if (Array.isArray(fieldValue) || Array.isArray(fallback)) continue;
+      const scalar = storedScalar(fieldValue, fallback);
+      if (scalar !== undefined) stored[field.key] = scalar;
+      continue;
+    }
+
+    if (!Array.isArray(fieldValue)) continue;
+    const defaultItems = Array.isArray(fallback) ? fallback : [];
+    if (isSameList(fieldValue, defaultItems)) continue;
+
+    // A list that was reordered, shortened or extended is stored as a whole,
+    // but each entry still leaves out fields that match its default entry.
+    stored[field.key] = fieldValue.map((item) => {
+      const defaultItem = defaultItems.find((entry) => entry.key === item.key);
+      const fields: Record<string, unknown> = {};
+      for (const itemField of field.fields) {
+        const itemValue = item.fields[itemField.key];
+        if (itemValue === undefined) continue;
+        const scalar = defaultItem
+          ? storedScalar(itemValue, defaultItem.fields[itemField.key])
+          : itemValue;
+        if (scalar !== undefined) fields[itemField.key] = scalar;
+      }
+      return { key: item.key, fields };
+    });
+  }
+  return stored;
+}
+
+// ---------------------------------------------------------------------------
 // Reading saved content
 
 export const getStoredSections = unstable_cache(
@@ -422,6 +492,9 @@ export async function getSectionState(
   id: LandingSectionId,
 ): Promise<SectionState> {
   const schema = getSectionSchema(id);
+  // Some defaults are built from the catalogue (category and service titles),
+  // so load the CMS catalogue first.
+  await hydrateCatalogue();
   const defaults = getDefaultSectionValue(id);
   const [stored, overrides] = await Promise.all([
     getStoredSections(),

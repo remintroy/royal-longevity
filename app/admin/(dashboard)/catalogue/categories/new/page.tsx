@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/cms/auth";
-import { listSiteImages, galleryKeyFromUrl } from "@/lib/cms/images";
+import { catalogueImageFromUrl, listImageLibrary } from "@/lib/cms/images";
 import { PageHeader } from "../../../../_components/ui";
 import { BackLink } from "../../back-link";
 import { CategoryForm } from "../../category-form";
@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "New category · Content admin" };
 
 export default async function NewCategoryPage() {
   await requireAdmin();
-  const images = (await listSiteImages()).filter((url) =>
-    galleryKeyFromUrl(url),
+  const images = (await listImageLibrary()).filter((url) =>
+    catalogueImageFromUrl(url),
   );
 
   return (

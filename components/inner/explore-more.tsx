@@ -7,6 +7,7 @@ import type { Language } from "@/data/site";
 import { CategoryIcon } from "./category-icon";
 import { ExploreCarousel } from "./explore-carousel";
 import { SectionHeading } from "./section-heading";
+import { catalogueImageSrc } from "@/data/catalogue/image";
 
 export function ExploreMore({
   lang,
@@ -58,7 +59,7 @@ export function ExploreMore({
                 <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-ivory">
                   {item.image ? (
                     <Image
-                      src={`/assets/images/gallery/${item.image}.webp`}
+                      src={catalogueImageSrc(item.image)}
                       alt=""
                       fill
                       sizes="(min-width: 1000px) 330px, (min-width: 600px) 45vw, 82vw"

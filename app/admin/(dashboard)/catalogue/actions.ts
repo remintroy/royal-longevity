@@ -27,7 +27,7 @@ import {
   groupOptions,
   slugPattern,
 } from "@/lib/cms/catalogue-options";
-import { galleryKeyFromUrl, listSiteImages } from "@/lib/cms/images";
+import { catalogueImageFromUrl, listImageLibrary } from "@/lib/cms/images";
 import { publishContentChange } from "@/lib/cms/publish";
 import type { FieldErrors } from "@/lib/cms/schema";
 import { getDb } from "@/lib/mongodb";
@@ -91,7 +91,16 @@ function readSlug(source: Source, name: string, errors: FieldErrors) {
   return slug;
 }
 
-/** Validates the lead image and converts its URL to a catalogue image key. */
+/**
+ * True when the image is in the library. An empty library means it could not
+ * be read, so site images are then accepted unchecked; uploads never are.
+ */
+function isKnownImage(url: string, knownImages: ReadonlySet<string>) {
+  if (knownImages.has(url)) return true;
+  return knownImages.size === 0 && url.startsWith("/assets/images/");
+}
+
+/** Validates the lead image and converts its URL to what the catalogue stores. */
 function readImageKey(
   source: Source,
   knownImages: ReadonlySet<string>,
@@ -99,12 +108,13 @@ function readImageKey(
 ) {
   const url = asText(source.image);
   if (!url) return undefined;
-  const key = galleryKeyFromUrl(url);
-  if (!key || (knownImages.size > 0 && !knownImages.has(url))) {
-    errors.image = "Choose an image from the gallery folder of the library.";
+  const image = catalogueImageFromUrl(url);
+  if (!image || !isKnownImage(url, knownImages)) {
+    errors.image =
+      "Choose an uploaded image or one from the gallery folder of the library.";
     return undefined;
   }
-  return key;
+  return image;
 }
 
 function readGallery(
@@ -121,7 +131,7 @@ function readGallery(
     const key = typeof item.key === "string" ? item.key : String(index);
     const itemErrors: FieldErrors = {};
     const src = asText(item.src);
-    if (!src || (knownImages.size > 0 && !knownImages.has(src))) {
+    if (!src || !isKnownImage(src, knownImages)) {
       itemErrors.src = "Choose a photo.";
     }
     const alt = readLocalized(item, "alt", MAX_TITLE * 2, itemErrors);
@@ -164,7 +174,7 @@ export async function saveCategory(
 
   const source = asObject(input);
   const errors: FieldErrors = {};
-  const knownImages = new Set(await listSiteImages());
+  const knownImages = new Set(await listImageLibrary());
   const id = readSlug(source, "id", errors);
   const fields = {
     title: readLocalized(source, "title", MAX_TITLE, errors),
@@ -288,7 +298,7 @@ export async function saveService(
 
   const source = asObject(input);
   const errors: FieldErrors = {};
-  const knownImages = new Set(await listSiteImages());
+  const knownImages = new Set(await listImageLibrary());
   const slug = readSlug(source, "slug", errors);
   const category = asText(source.category);
   const gallery = readGallery(source, knownImages, errors);

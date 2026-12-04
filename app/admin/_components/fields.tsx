@@ -6,6 +6,7 @@ import { ImageIcon, RotateCcw, Search, X } from "lucide-react";
 import type { LocalizedValue } from "@/lib/cms/schema";
 import { cn } from "@/lib/utils";
 import { Badge, buttonClass, inputClass } from "./ui";
+import { UploadButton } from "./upload-button";
 
 const languages = [
   { id: "en", label: "English", dir: "ltr" },
@@ -289,7 +290,14 @@ export function SwitchField({
   );
 }
 
-/** Picks an image from the site's image library, with search and a live preview. */
+/** A short name for an image: its path in the site library, or "Uploaded · file". */
+function imageName(url: string) {
+  if (url.startsWith("/assets/images/"))
+    return url.slice("/assets/images/".length);
+  return `Uploaded · ${url.split("/").pop() ?? url}`;
+}
+
+/** Picks an image from the image library, or uploads a new one, with search and a live preview. */
 export function ImageField({
   label,
   help,
@@ -313,10 +321,16 @@ export function ImageField({
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
+  // Images uploaded from this picker, shown before the page reloads the library.
+  const [uploaded, setUploaded] = useState<string[]>([]);
+  const library = [
+    ...uploaded,
+    ...images.filter((url) => !uploaded.includes(url)),
+  ];
   const search = query.trim().toLowerCase();
   const matches = search
-    ? images.filter((url) => url.toLowerCase().includes(search))
-    : images;
+    ? library.filter((url) => url.toLowerCase().includes(search))
+    : library;
 
   const choose = (url: string) => {
     onChange(url);
@@ -354,7 +368,7 @@ export function ImageField({
           className="min-w-0 flex-1 truncate text-xs text-espresso/60"
           dir="ltr"
         >
-          {value ? value.replace("/assets/images/", "") : "No image"}
+          {value ? imageName(value) : "No image"}
         </span>
         <div className="flex shrink-0 gap-1">
           {optional && value && (
@@ -398,8 +412,8 @@ export function ImageField({
               <X className="size-5" aria-hidden="true" />
             </button>
           </div>
-          <div className="border-b border-border p-4">
-            <label className="relative block">
+          <div className="flex flex-wrap items-start gap-3 border-b border-border p-4">
+            <label className="relative block min-w-48 flex-1">
               <span className="sr-only">Search images</span>
               <Search
                 className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-espresso/50"
@@ -413,6 +427,14 @@ export function ImageField({
                 className={cn(inputClass, "ps-9")}
               />
             </label>
+            <UploadButton
+              accept="image"
+              label="Upload image"
+              onUploaded={(file) => {
+                setUploaded((current) => [file.url, ...current]);
+                choose(file.url);
+              }}
+            />
           </div>
           <div className="overflow-y-auto p-4">
             {matches.length === 0 ? (
@@ -450,7 +472,7 @@ export function ImageField({
                           className="truncate px-1 text-xs text-espresso/70"
                           dir="ltr"
                         >
-                          {url.replace("/assets/images/", "")}
+                          {imageName(url)}
                         </span>
                       </button>
                     </li>

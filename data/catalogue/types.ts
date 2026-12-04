@@ -19,6 +19,7 @@ export type Category = {
   description: LocalizedText;
   access: AccessModel;
   group: "fitness" | "wellness" | "beauty";
+  /** Gallery image key, or an uploaded image URL; see catalogueImageSrc. */
   image?: string;
 };
 export type ServiceGalleryImage = {
@@ -32,6 +33,7 @@ export type Service = {
   title: LocalizedText;
   description: LocalizedText;
   access: AccessModel;
+  /** Gallery image key, or an uploaded image URL; see catalogueImageSrc. */
   image?: string;
   /** Ordered gallery photography, with the lead image first. */
   gallery?: ServiceGalleryImage[];

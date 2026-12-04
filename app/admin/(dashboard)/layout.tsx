@@ -17,6 +17,7 @@ const navGroups: NavGroup[] = [
       { href: "/admin/catalogue/categories", label: "Categories" },
     ],
   },
+  { title: "Files", links: [{ href: "/admin/media", label: "Media" }] },
   {
     title: "Landing page",
     links: landingSectionIds.map((id) => ({

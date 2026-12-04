@@ -1,4 +1,5 @@
 import type { AccessModel, Category } from "@/data/catalogue/types";
+import { catalogueImageSrc } from "@/data/catalogue/image";
 
 // Shared by the admin forms (client) and the catalogue actions (server).
 
@@ -31,5 +32,5 @@ export function slugify(title: string) {
 }
 
 export function galleryImageUrl(key: string) {
-  return `/assets/images/gallery/${key}.webp`;
+  return catalogueImageSrc(key);
 }

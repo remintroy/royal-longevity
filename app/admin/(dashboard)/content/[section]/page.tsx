@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { requireAdmin } from "@/lib/cms/auth";
 import { getAdminCatalogue } from "@/lib/cms/catalogue";
-import { listSiteImages } from "@/lib/cms/images";
+import { listImageLibrary } from "@/lib/cms/images";
 import { getSectionState } from "@/lib/cms/section-content";
 import { getSectionSchema, isLandingSectionId } from "@/lib/cms/sections";
 import {
@@ -52,7 +52,7 @@ export default async function SectionPage({ params }: Props) {
   const schema = getSectionSchema(sectionId);
   const [state, images, linkSuggestions] = await Promise.all([
     getSectionState(sectionId),
-    listSiteImages(),
+    listImageLibrary(),
     getLinkSuggestions(),
   ]);
 

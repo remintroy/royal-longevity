@@ -16,6 +16,7 @@ import { SectionHeading } from "./section-heading";
 import { TextLink } from "./text-link";
 import { CategoryIcon } from "./category-icon";
 import { BookingCta } from "@/components/ui/booking-cta";
+import { catalogueImageSrc } from "@/data/catalogue/image";
 
 export function AccessLabel({
   access,
@@ -85,7 +86,9 @@ export function CategoryCards({
               <div className="relative isolate flex aspect-video items-center justify-center overflow-hidden bg-ivory p-6 text-center">
                 <Image
                   data-content-image
-                  src={`/assets/images/gallery/${category.image ?? items[0]?.image ?? "salon"}.webp`}
+                  src={catalogueImageSrc(
+                    category.image ?? items[0]?.image ?? "salon",
+                  )}
                   alt=""
                   fill
                   sizes="(max-width: 699px) 92vw, (max-width: 1099px) 46vw, (max-width: 1434px) 31vw, 444px"
@@ -190,7 +193,7 @@ export function ServiceImage({
     <div className="relative flex aspect-[1.4] items-center justify-center overflow-hidden rounded-3xl bg-ivory">
       {image ? (
         <Image
-          src={`/assets/images/gallery/${image}.webp`}
+          src={catalogueImageSrc(image)}
           alt=""
           fill
           sizes="(max-width: 700px) 90vw, 600px"

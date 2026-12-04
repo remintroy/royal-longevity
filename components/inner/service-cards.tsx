@@ -15,6 +15,7 @@ import { ServiceCardsMotion } from "./service-cards-motion";
 import { ElasticSectionBackground } from "./elastic-section-background";
 
 import { ServiceSectionArt } from "./service-section-art";
+import { catalogueImageSrc } from "@/data/catalogue/image";
 
 export function ServiceCards({
   lang,
@@ -58,7 +59,7 @@ export function ServiceCards({
             >
               <Image
                 data-service-image
-                src={`/assets/images/gallery/${service.image ?? "salon"}.webp`}
+                src={catalogueImageSrc(service.image ?? "salon")}
                 alt=""
                 width={1312}
                 height={1199}

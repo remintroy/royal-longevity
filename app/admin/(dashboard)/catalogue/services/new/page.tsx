@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/cms/auth";
 import { getAdminCatalogue } from "@/lib/cms/catalogue";
-import { galleryKeyFromUrl, listSiteImages } from "@/lib/cms/images";
+import { catalogueImageFromUrl, listImageLibrary } from "@/lib/cms/images";
 import { PageHeader } from "../../../../_components/ui";
 import { BackLink } from "../../back-link";
 import { ServiceForm } from "../../service-form";
@@ -15,7 +15,7 @@ export default async function NewServicePage({
 }) {
   await requireAdmin();
   const [{ category: requestedCategory }, { categories }, images] =
-    await Promise.all([searchParams, getAdminCatalogue(), listSiteImages()]);
+    await Promise.all([searchParams, getAdminCatalogue(), listImageLibrary()]);
   const categoryOptions = categories.map((category) => ({
     value: category.id,
     label: category.title.en,
@@ -35,7 +35,7 @@ export default async function NewServicePage({
       <ServiceForm
         mode="create"
         categories={categoryOptions}
-        leadImages={images.filter((url) => galleryKeyFromUrl(url))}
+        leadImages={images.filter((url) => catalogueImageFromUrl(url))}
         galleryImages={images}
         automaticGallery={[]}
         initialValue={{

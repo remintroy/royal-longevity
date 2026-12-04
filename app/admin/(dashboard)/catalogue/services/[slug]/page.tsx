@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { builtInServices } from "@/data/catalogue";
 import { requireAdmin } from "@/lib/cms/auth";
 import { getAdminCatalogue } from "@/lib/cms/catalogue";
-import { galleryKeyFromUrl, listSiteImages } from "@/lib/cms/images";
+import { catalogueImageFromUrl, listImageLibrary } from "@/lib/cms/images";
 import {
   Badge,
   buttonClass,
@@ -32,7 +32,7 @@ export default async function EditServicePage({ params, searchParams }: Props) {
       params,
       searchParams,
       getAdminCatalogue(),
-      listSiteImages(),
+      listImageLibrary(),
     ]);
   const service = services.find((entry) => entry.slug === slug);
   if (!service) notFound();
@@ -90,7 +90,7 @@ export default async function EditServicePage({ params, searchParams }: Props) {
           value: entry.id,
           label: entry.title.en,
         }))}
-        leadImages={images.filter((url) => galleryKeyFromUrl(url))}
+        leadImages={images.filter((url) => catalogueImageFromUrl(url))}
         galleryImages={images}
         automaticGallery={getAutomaticGallery(service)}
       />

@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { builtInCategories } from "@/data/catalogue";
 import { requireAdmin } from "@/lib/cms/auth";
 import { getAdminCatalogue } from "@/lib/cms/catalogue";
-import { galleryKeyFromUrl, listSiteImages } from "@/lib/cms/images";
+import { catalogueImageFromUrl, listImageLibrary } from "@/lib/cms/images";
 import {
   Badge,
   buttonClass,
@@ -35,7 +35,7 @@ export default async function EditCategoryPage({
       params,
       searchParams,
       getAdminCatalogue(),
-      listSiteImages(),
+      listImageLibrary(),
     ]);
   const category = categories.find((entry) => entry.id === id);
   if (!category) notFound();
@@ -86,7 +86,7 @@ export default async function EditCategoryPage({
         mode="update"
         initialValue={toCategoryFormValue(category)}
         original={builtIn ? toCategoryFormValue(builtIn) : undefined}
-        images={images.filter((url) => galleryKeyFromUrl(url))}
+        images={images.filter((url) => catalogueImageFromUrl(url))}
         serviceCount={category.serviceCount}
       />
     </>

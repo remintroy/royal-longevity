@@ -3,6 +3,7 @@ import { services } from "./index";
 import { serviceGalleryAlt } from "./service-gallery-assets";
 import { serviceGallerySelections } from "./service-gallery-selections";
 import type { Service, ServiceGalleryImage } from "./types";
+import { catalogueImageSrc } from "./image";
 
 export const serviceGalleryUi = {
   eyebrow: localized("A closer look", "نظرة أقرب"),
@@ -34,7 +35,7 @@ export function getServiceGallery(service: Service): ServiceGalleryImage[] {
   const images: ServiceGalleryImage[] = service.image
     ? [
         {
-          src: `/assets/images/gallery/${service.image}.webp`,
+          src: catalogueImageSrc(service.image),
           alt: localized(
             `Illustrative ${service.title.en} session`,
             `جلسة توضيحية لخدمة ${service.title.ar}`,

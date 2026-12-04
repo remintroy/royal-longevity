@@ -151,6 +151,8 @@ export async function uploadMedia(
     body: bytes,
     headers: {
       "Content-Type": file.type,
+      // R2 rejects a PUT without a length (HTTP 411), so state it explicitly.
+      "Content-Length": String(bytes.byteLength),
       // Keys are unique, so a stored file never changes.
       "Cache-Control": "public, max-age=31536000, immutable",
     },

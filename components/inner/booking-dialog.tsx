@@ -7,12 +7,15 @@ import type { Language } from "@/data/site";
 import { enquiryUi } from "@/data/inner/enquiry";
 import { usePopupMotion } from "@/components/ui/use-popup-motion";
 import { AppointmentEnquiry } from "./appointment-enquiry";
+import { OnlineBookingFlow } from "./online-booking/online-booking-flow";
 import type { ServiceGroup } from "@/data/catalogue/enquiry-groups";
 
-export default function BookingDialog({ lang, initialService, serviceGroups, onClose }: {
+export default function BookingDialog({ lang, initialService, serviceGroups, onlineBookingEnabled, onClose }: {
   lang: Language;
   serviceGroups: ServiceGroup[];
   initialService?: string;
+  /** True when the server has Altegio credentials; otherwise appointments use WhatsApp. */
+  onlineBookingEnabled: boolean;
   onClose: () => void;
 }) {
   const titleId = useId();
@@ -35,7 +38,13 @@ export default function BookingDialog({ lang, initialService, serviceGroups, onC
               <X size={20} aria-hidden="true" />
             </Button>
           </div>
-          <AppointmentEnquiry lang={lang} initialService={initialService} serviceGroups={serviceGroups} inDialog />
+          {onlineBookingEnabled ? (
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-6" data-lenis-prevent>
+              <OnlineBookingFlow lang={lang} />
+            </div>
+          ) : (
+            <AppointmentEnquiry lang={lang} initialService={initialService} serviceGroups={serviceGroups} inDialog />
+          )}
         </Dialog>
       </Modal>
     </ModalOverlay>

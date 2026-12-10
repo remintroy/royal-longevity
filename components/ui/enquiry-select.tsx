@@ -29,6 +29,16 @@ type EnquirySelectProps = {
   groups: EnquirySelectGroup[];
 };
 
+// react-aria stores sections and items in one collection, so each key carries
+// its kind. A category id and a service slug can then never collide, and a CMS
+// service cannot shadow the default option.
+const DEFAULT_KEY = "default";
+const SERVICE_KEY_PREFIX = "service:";
+
+function serviceKey(slug: string) {
+  return `${SERVICE_KEY_PREFIX}${slug}`;
+}
+
 export function EnquirySelect({
   label,
   step,
@@ -40,9 +50,15 @@ export function EnquirySelect({
   return (
     <Select
       className="grid min-w-0 gap-[15px] text-sm"
-      selectedKey={value || defaultOption.id}
+      selectedKey={value ? serviceKey(value) : DEFAULT_KEY}
       onSelectionChange={(key) => {
-        if (key !== null) onChange(key === defaultOption.id ? "" : String(key));
+        if (key === null) return;
+        const selected = String(key);
+        if (selected.startsWith(SERVICE_KEY_PREFIX)) {
+          onChange(selected.slice(SERVICE_KEY_PREFIX.length));
+        } else {
+          onChange("");
+        }
       }}
     >
       <Label className="flex items-center gap-[15px] text-espresso">
@@ -67,7 +83,7 @@ export function EnquirySelect({
           data-lenis-prevent
         >
           <ListBoxItem
-            id={defaultOption.id}
+            id={DEFAULT_KEY}
             textValue={defaultOption.label}
             className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm outline-none data-focused:bg-ivory/60 data-selected:bg-ivory"
           >
@@ -81,14 +97,14 @@ export function EnquirySelect({
             )}
           </ListBoxItem>
           {groups.map((group) => (
-            <ListBoxSection key={group.id} id={group.id} className="mt-2">
+            <ListBoxSection key={group.id} id={`category:${group.id}`} className="mt-2">
               <Header className="px-3 py-3 text-xs font-medium text-espresso/65">
                 {group.label}
               </Header>
               {group.options.map((option) => (
                 <ListBoxItem
                   key={option.id}
-                  id={option.id}
+                  id={serviceKey(option.id)}
                   textValue={option.label}
                   className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm outline-none data-focused:bg-ivory/60 data-selected:bg-ivory"
                 >

@@ -117,9 +117,10 @@ export async function requestVerificationCode(input: {
   fullname: string;
 }) {
   const { locationId } = getAltegioConfig();
+  // The OpenAPI reference names this body field "fulname" (sic).
   await altegioRequest(`/book_code/${locationId}`, {
     method: "POST",
-    body: { phone: input.phone, fullname: input.fullname },
+    body: { phone: input.phone, fulname: input.fullname },
   });
 }
 

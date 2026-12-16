@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
 import { notFound } from "next/navigation";
-import { BookingProvider } from "@/components/providers/booking-provider";
-import { isAltegioConfigured } from "@/lib/altegio/config";
 import { hydrateCatalogue } from "@/lib/cms/catalogue";
-import { getServiceGroups } from "@/data/catalogue/enquiry-groups";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 
 const figtree = localFont({
@@ -52,7 +49,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col font-sans">
         <SmoothScrollProvider>
-          <BookingProvider lang={lang} serviceGroups={getServiceGroups(lang)} onlineBookingEnabled={isAltegioConfigured()}>{children}</BookingProvider>
+          {children}
         </SmoothScrollProvider>
       </body>
     </html>

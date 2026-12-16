@@ -22,6 +22,8 @@ import {
   ContactIntro,
 } from "@/components/inner/contact-details";
 import { AppointmentFromQuery } from "@/components/inner/appointment-enquiry";
+import { OnlineBookingFlow } from "@/components/inner/online-booking/online-booking-flow";
+import { isAltegioConfigured } from "@/lib/altegio/config";
 import {
   CatalogueIntro,
   CategoryCards,
@@ -117,6 +119,9 @@ export default async function InnerPage({ params }: InnerPageProps) {
           case "contact":
             return <ContactDetails key={block} lang={lang} />;
           case "appointments":
+            if (isAltegioConfigured()) {
+              return <OnlineBookingFlow key={block} lang={lang} />;
+            }
             return (
               <Suspense
                 key={block}

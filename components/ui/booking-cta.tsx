@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useRef } from "react";
+import { useParams } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useBookingDialog } from "@/components/providers/booking-provider";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
@@ -20,7 +20,7 @@ export interface BookingCtaProps extends React.HTMLAttributes<HTMLElement> {
 
 export const BookingCta = React.forwardRef<HTMLElement, BookingCtaProps>(
   ({ className, iconClassName, label, enquiry = false, serviceSlug, href, target, rel, ...props }, ref) => {
-    const openBooking = useBookingDialog();
+    const params = useParams<{ lang: string }>();
     const containerRef = useRef<HTMLElement>(null);
     const circleRef = useRef<HTMLSpanElement>(null);
     const textRef = useRef<HTMLSpanElement>(null);
@@ -91,6 +91,10 @@ export const BookingCta = React.forwardRef<HTMLElement, BookingCtaProps>(
       },
     );
 
+    // Enquiry CTAs open the dedicated appointments page, carrying the service
+    // so the WhatsApp fallback can pre-select it.
+    const lang = params.lang === "ar" ? "ar" : "en";
+    const appointmentsHref = `/${lang}/appointments${serviceSlug ? `?service=${encodeURIComponent(serviceSlug)}` : ""}`;
     const content = (
       <>
         <span
@@ -128,23 +132,11 @@ export const BookingCta = React.forwardRef<HTMLElement, BookingCtaProps>(
       onMouseLeave: handleMouseLeave,
     };
 
-    if (enquiry) {
-      return (
-        <button
-          {...sharedProps}
-          type="button"
-          aria-haspopup="dialog"
-          onClick={(event) => {
-            openBooking?.(serviceSlug);
-            props.onClick?.(event);
-          }}
-        >
-          {content}
-        </button>
-      );
-    }
-
-    return <a {...sharedProps} href={href} target={target} rel={rel}>{content}</a>;
+    return (
+      <a {...sharedProps} href={enquiry ? appointmentsHref : href} target={target} rel={rel}>
+        {content}
+      </a>
+    );
   },
 );
 BookingCta.displayName = "BookingCta";

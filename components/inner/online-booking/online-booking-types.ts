@@ -8,16 +8,16 @@ export type BookingSpecialist = { id: number; name: string };
 export type BookingSelection = {
   service?: BookableService;
   specialist?: BookingSpecialist;
+  /** Calendar date as YYYY-MM-DD. */
   date?: string;
   slot?: BookableSlot;
 };
 
-export type BookingStep = "service" | "specialist" | "date" | "time" | "details";
+export type BookingStep = "service" | "specialist" | "datetime" | "details";
 
 export const BOOKING_STEP_ORDER: BookingStep[] = [
   "service",
   "specialist",
-  "date",
-  "time",
+  "datetime",
   "details",
 ];

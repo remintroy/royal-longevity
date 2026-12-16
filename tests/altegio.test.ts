@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { AltegioError, altegioRequest } from "../lib/altegio/client";
-import { requestVerificationCode } from "../lib/altegio/booking";
 import { isAltegioConfigured } from "../lib/altegio/config";
 import {
   BookingValidationError,
@@ -131,23 +130,3 @@ test("optional email and SMS code are validated when present", () => {
   assert.equal(parseVerificationCode("0042"), "0042");
   assert.throws(() => parseVerificationCode("12"), BookingValidationError);
 });
-
-test("verification code request uses the field name from the Altegio OpenAPI reference", withEnv(
-  { ALTEGIO_PARTNER_TOKEN: "secret-partner", ALTEGIO_LOCATION_ID: "42", ALTEGIO_API_BASE: "https://example.test/api/v1" },
-  async () => {
-    const calls: { url: string; init: RequestInit }[] = [];
-    const originalFetch = globalThis.fetch;
-    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
-      calls.push({ url: String(url), init: init ?? {} });
-      return new Response(null, { status: 201 });
-    }) as typeof fetch;
-    try {
-      await requestVerificationCode({ phone: "+971501234567", fullname: "Test Client" });
-      assert.equal(calls[0].url, "https://example.test/api/v1/book_code/42");
-      assert.equal(calls[0].init.method, "POST");
-      assert.deepEqual(JSON.parse(String(calls[0].init.body)), { phone: "+971501234567", fulname: "Test Client" });
-    } finally {
-      globalThis.fetch = originalFetch;
-    }
-  },
-));

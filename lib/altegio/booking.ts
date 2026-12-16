@@ -111,19 +111,6 @@ export async function fetchAvailableTimes(input: {
   return data ?? [];
 }
 
-/** Sends an SMS verification code. Altegio returns no code in the response. */
-export async function requestVerificationCode(input: {
-  phone: string;
-  fullname: string;
-}) {
-  const { locationId } = getAltegioConfig();
-  // The OpenAPI reference names this body field "fulname" (sic).
-  await altegioRequest(`/book_code/${locationId}`, {
-    method: "POST",
-    body: { phone: input.phone, fulname: input.fullname },
-  });
-}
-
 export type CreateAppointmentInput = {
   serviceIds: number[];
   staffId: number;

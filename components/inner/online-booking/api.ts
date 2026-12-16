@@ -36,17 +36,13 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-function serviceQuery(serviceId: number) {
-  return `service_ids=${serviceId}`;
-}
-
 export function fetchCatalogue() {
   return requestJson<BookingCatalogue>("/api/booking/services");
 }
 
 export function fetchTeamMembers(serviceId: number) {
   return requestJson<{ teamMembers: BookableTeamMember[] }>(
-    `/api/booking/team-members?${serviceQuery(serviceId)}`,
+    `/api/booking/team-members?service_ids=${serviceId}`,
   );
 }
 
@@ -69,13 +65,6 @@ export function fetchSlots(input: { serviceId: number; staffId: number; date: st
   return requestJson<{ slots: BookableSlot[] }>(`/api/booking/times?${params}`);
 }
 
-export function requestCode(input: { phone: string; fullname: string }) {
-  return requestJson<{ sent: boolean }>("/api/booking/verification-code", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
 export function createBooking(input: {
   serviceId: number;
   staffId: number;
@@ -84,7 +73,6 @@ export function createBooking(input: {
   fullname: string;
   email: string;
   comment: string;
-  code: string;
 }) {
   return requestJson<{ booked: boolean; recordId: number }>("/api/booking/appointments", {
     method: "POST",

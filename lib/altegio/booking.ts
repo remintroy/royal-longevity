@@ -135,7 +135,9 @@ export async function createAppointment(
       body: {
         phone: input.phone,
         fullname: input.fullname,
-        email: input.email || undefined,
+        // Altegio rejects the request (422 "required parameter email") when the
+        // field is absent, even though the reference marks it optional.
+        email: input.email ?? "",
         comment: input.comment || undefined,
         code: input.code ? Number(input.code) : undefined,
         appointments: [

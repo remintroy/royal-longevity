@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { AltegioError, altegioRequest } from "../lib/altegio/client";
+import { createAppointment } from "../lib/altegio/booking";
 import { isAltegioConfigured } from "../lib/altegio/config";
 import {
   BookingValidationError,
@@ -130,3 +131,29 @@ test("optional email and SMS code are validated when present", () => {
   assert.equal(parseVerificationCode("0042"), "0042");
   assert.throws(() => parseVerificationCode("12"), BookingValidationError);
 });
+
+test("booking record always sends the email field, even when the guest leaves it blank", withEnv(
+  { ALTEGIO_PARTNER_TOKEN: "secret-partner", ALTEGIO_LOCATION_ID: "42", ALTEGIO_API_BASE: "https://example.test/api/v1" },
+  async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), init: init ?? {} });
+      return Response.json({ success: true, data: [{ id: 1, record_id: 9, record_hash: "h" }], meta: [] });
+    }) as typeof fetch;
+    try {
+      await createAppointment({
+        serviceIds: [7],
+        staffId: 3,
+        datetime: "2026-12-24T16:30:00+04:00",
+        phone: "+971501234567",
+        fullname: "Test Client",
+      });
+      const body = JSON.parse(String(calls[0].init.body));
+      assert.equal(body.email, "");
+      assert.equal(body.appointments[0].services[0], 7);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  },
+));

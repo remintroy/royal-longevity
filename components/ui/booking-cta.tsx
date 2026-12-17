@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { useParams } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useBookingDialog } from "@/components/providers/booking-provider";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
@@ -21,6 +22,7 @@ export interface BookingCtaProps extends React.HTMLAttributes<HTMLElement> {
 export const BookingCta = React.forwardRef<HTMLElement, BookingCtaProps>(
   ({ className, iconClassName, label, enquiry = false, serviceSlug, href, target, rel, ...props }, ref) => {
     const params = useParams<{ lang: string }>();
+    const bookingDialog = useBookingDialog();
     const containerRef = useRef<HTMLElement>(null);
     const circleRef = useRef<HTMLSpanElement>(null);
     const textRef = useRef<HTMLSpanElement>(null);
@@ -91,10 +93,12 @@ export const BookingCta = React.forwardRef<HTMLElement, BookingCtaProps>(
       },
     );
 
-    // Enquiry CTAs open the dedicated appointments page, carrying the service
-    // so the WhatsApp fallback can pre-select it.
+    // Enquiry CTAs link to the appointments page, carrying the service so the
+    // WhatsApp fallback can pre-select it. Where online booking is configured,
+    // booking links open the booking popup instead; the page stays the fallback.
     const lang = params.lang === "ar" ? "ar" : "en";
     const appointmentsHref = `/${lang}/appointments${serviceSlug ? `?service=${encodeURIComponent(serviceSlug)}` : ""}`;
+    const opensBookingDialog = Boolean(bookingDialog?.enabled) && (enquiry || href === `/${lang}/appointments`);
     const content = (
       <>
         <span
@@ -130,6 +134,13 @@ export const BookingCta = React.forwardRef<HTMLElement, BookingCtaProps>(
       },
       onMouseEnter: handleMouseEnter,
       onMouseLeave: handleMouseLeave,
+      onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
+        props.onClick?.(event);
+        if (opensBookingDialog) {
+          event.preventDefault();
+          bookingDialog?.openBooking();
+        }
+      },
     };
 
     return (

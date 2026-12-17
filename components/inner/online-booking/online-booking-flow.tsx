@@ -27,7 +27,7 @@ const FLOW_MIN_HEIGHT_CLASS = "min-h-[30rem]";
  * and time -> details. Changing a choice clears the choices after it, and
  * each step loads its own live availability.
  */
-export function OnlineBookingFlow({ lang }: { lang: Language }) {
+export function OnlineBookingFlow({ lang, inDialog = false }: { lang: Language; inDialog?: boolean }) {
   const [step, setStep] = useState<BookingStep>("service");
   const [selection, setSelection] = useState<BookingSelection>({});
   const [booked, setBooked] = useState(false);
@@ -45,14 +45,15 @@ export function OnlineBookingFlow({ lang }: { lang: Language }) {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const element = flowRef.current;
     if (element) {
-      if (lenis) {
+      // Inside the popup, the page behind must not move, so only the popup's own scroll container moves.
+      if (lenis && !inDialog) {
         lenis.scrollTo(element, { offset: -16, immediate: reduceMotion });
       } else {
         element.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
       }
     }
     headingRef.current?.focus({ preventScroll: true });
-  }, [step, lenis]);
+  }, [step, lenis, inDialog]);
 
   const stepIndex = BOOKING_STEP_ORDER.indexOf(step);
   const canGoBack = stepIndex > 0 && !booked;

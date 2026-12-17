@@ -4,6 +4,8 @@ import "../globals.css";
 import { notFound } from "next/navigation";
 import { hydrateCatalogue } from "@/lib/cms/catalogue";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { BookingProvider } from "@/components/providers/booking-provider";
+import { isAltegioConfigured } from "@/lib/altegio/config";
 
 const figtree = localFont({
   src: "../../public/assets/fonts/figtree-latin.woff2",
@@ -49,7 +51,9 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col font-sans">
         <SmoothScrollProvider>
-          {children}
+          <BookingProvider lang={lang} onlineBookingEnabled={isAltegioConfigured()}>
+            {children}
+          </BookingProvider>
         </SmoothScrollProvider>
       </body>
     </html>

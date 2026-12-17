@@ -92,6 +92,7 @@ export function AvailabilityCalendar({
           </CalendarGrid>
         </div>
       </Calendar>
+      <p className="pt-3 text-center text-xs text-espresso/70">{onlineBookingUi.dimmedDatesHint[lang]}</p>
     </I18nProvider>
   );
 }

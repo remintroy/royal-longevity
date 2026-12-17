@@ -18,6 +18,10 @@ export const onlineBookingUi = {
   bookOnWhatsapp: localized("Book on WhatsApp", "احجزي عبر واتساب"),
   previousMonth: localized("Previous month", "الشهر السابق"),
   nextMonth: localized("Next month", "الشهر التالي"),
+  dimmedDatesHint: localized(
+    "Dimmed dates have no free times with this specialist. Try another date or choose any specialist.",
+    "التواريخ الباهتة لا توجد فيها مواعيد متاحة مع هذه الأخصائية. جرّبي تاريخاً آخر أو اختاري أي أخصائية متاحة.",
+  ),
   chooseDateFirst: localized(
     "Choose a date to see its available times.",
     "اختاري تاريخاً لعرض الأوقات المتاحة له.",

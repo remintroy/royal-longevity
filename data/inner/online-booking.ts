@@ -14,6 +14,8 @@ export const onlineBookingUi = {
     details: localized("Your details", "بياناتكِ"),
   },
   back: localized("Back", "رجوع"),
+  servicesCount: localized("services", "خدمات"),
+  bookOnWhatsapp: localized("Book on WhatsApp", "احجزي عبر واتساب"),
   previousMonth: localized("Previous month", "الشهر السابق"),
   nextMonth: localized("Next month", "الشهر التالي"),
   chooseDateFirst: localized(

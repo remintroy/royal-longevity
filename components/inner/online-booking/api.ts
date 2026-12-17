@@ -8,6 +8,9 @@ export type BookableService = {
   price_min: number;
   price_max: number;
   seance_length?: number | null;
+  /** Altegio composite (package) services are true; `composite_details` lists their parts. */
+  is_composite?: boolean;
+  composite_details?: { type: string } | null;
 };
 
 export type BookableCategory = { id: number; title: string };

@@ -21,3 +21,19 @@ export const BOOKING_STEP_ORDER: BookingStep[] = [
   "datetime",
   "details",
 ];
+
+/**
+ * Altegio "parallel" packages (e.g. manicure and pedicure at the same time)
+ * are booked with any team member, and Altegio assigns the people itself.
+ */
+export function isParallelPackage(service: BookableService) {
+  return service.composite_details?.type === "parallel";
+}
+
+/**
+ * Altegio "sequential" packages need different people one after another. The
+ * online form cannot book them yet, so guests are sent to WhatsApp.
+ */
+export function isSequentialPackage(service: BookableService) {
+  return service.composite_details?.type === "sequential_multi";
+}

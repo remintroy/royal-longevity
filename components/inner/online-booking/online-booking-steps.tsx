@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import type { Language } from "@/data/site";
 import { enquiryLocales } from "@/data/inner/enquiry-controls";
 import { onlineBookingCurrency, onlineBookingUi, onlineBookingWindowDays } from "@/data/inner/online-booking";
@@ -14,7 +15,11 @@ import {
   type BookableTeamMember,
   type BookingCatalogue,
 } from "./api";
-import { SPECIALIST_ANY_ID, type BookingSpecialist } from "./online-booking-types";
+import {
+  isSequentialPackage,
+  SPECIALIST_ANY_ID,
+  type BookingSpecialist,
+} from "./online-booking-types";
 import { AvailabilityCalendar } from "./availability-calendar";
 import { BOOKING_CACHE_MS, useBookingData, type BookingDataState } from "./use-booking-data";
 
@@ -86,19 +91,25 @@ export function OptionButton({
   children,
   onSelect,
   selected = false,
+  disabled = false,
 }: {
   children: React.ReactNode;
   onSelect: () => void;
   selected?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onSelect}
+      disabled={disabled}
       aria-pressed={selected}
       className={cn(
-        "flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-start text-sm text-espresso transition-colors hover:bg-ivory focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2",
-        selected ? "border-espresso bg-ivory" : "border-border bg-white",
+        "flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-start text-sm text-espresso transition-colors focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2",
+        disabled
+          ? "cursor-not-allowed border-border bg-ivory/40 text-espresso/50"
+          : "hover:bg-ivory",
+        !disabled && (selected ? "border-espresso bg-ivory" : "border-border bg-white"),
       )}
     >
       {children}
@@ -143,35 +154,59 @@ function ServiceList({
 }) {
   const priceFormat = new Intl.NumberFormat(enquiryLocales[lang]);
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-3">
       {catalogue.categories.map((category) => {
         const services = catalogue.services.filter((service) => service.category_id === category.id);
         if (services.length === 0) return null;
+        // The category holding the current choice starts open, so going back keeps context.
+        const containsSelection = services.some((service) => service.id === selectedServiceId);
         return (
-          <section key={category.id} className="grid gap-2" aria-labelledby={`category-${category.id}`}>
-            <h3 id={`category-${category.id}`} className="text-xs font-medium uppercase tracking-wide text-espresso/70">
-              {category.title}
-            </h3>
-            {services.map((service) => (
-              <OptionButton
-                key={service.id}
-                selected={service.id === selectedServiceId}
-                onSelect={() => onSelect(service)}
-              >
-                <span className="grid gap-0.5">
-                  <span className="font-medium">{service.title}</span>
-                  {service.seance_length ? (
-                    <span className="text-xs text-espresso/70">
-                      {Math.round(service.seance_length / 60)} {onlineBookingUi.minutes[lang]}
+          <details
+            key={category.id}
+            open={containsSelection}
+            className="group rounded-2xl border border-border bg-white"
+          >
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-sm font-medium text-espresso focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+              <span className="grid">
+                <span>{category.title}</span>
+                <span className="text-xs font-normal text-espresso/70">
+                  {services.length} {onlineBookingUi.servicesCount[lang]}
+                </span>
+              </span>
+              <ChevronDown
+                className="size-4 shrink-0 text-espresso/70 motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="grid gap-2 px-3 pb-3">
+              {services.map((service) => {
+                // Sequential packages cannot be booked online yet, so they stay visible but disabled.
+                const onlineBookable = !isSequentialPackage(service);
+                return (
+                  <OptionButton
+                    key={service.id}
+                    disabled={!onlineBookable}
+                    selected={service.id === selectedServiceId}
+                    onSelect={() => onSelect(service)}
+                  >
+                    <span className="grid gap-0.5">
+                      <span className="font-medium">{service.title}</span>
+                      {!onlineBookable ? (
+                        <span className="text-xs text-espresso/70">{onlineBookingUi.bookOnWhatsapp[lang]}</span>
+                      ) : service.seance_length ? (
+                        <span className="text-xs text-espresso/70">
+                          {Math.round(service.seance_length / 60)} {onlineBookingUi.minutes[lang]}
+                        </span>
+                      ) : null}
                     </span>
-                  ) : null}
-                </span>
-                <span className="shrink-0 text-sm text-espresso/80">
-                  {onlineBookingUi.from[lang]} {priceFormat.format(service.price_min)} {onlineBookingCurrency}
-                </span>
-              </OptionButton>
-            ))}
-          </section>
+                    <span className="shrink-0 text-sm text-espresso/80">
+                      {onlineBookingUi.from[lang]} {priceFormat.format(service.price_min)} {onlineBookingCurrency}
+                    </span>
+                  </OptionButton>
+                );
+              })}
+            </div>
+          </details>
         );
       })}
     </div>

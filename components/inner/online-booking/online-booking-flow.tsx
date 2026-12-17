@@ -12,6 +12,8 @@ import { BookingDetailsStep } from "./online-booking-details";
 import { DatetimeStep, ServiceStep, SpecialistStep, formatCalendarDate, formatSlotTime } from "./online-booking-steps";
 import {
   BOOKING_STEP_ORDER,
+  isParallelPackage,
+  SPECIALIST_ANY_ID,
   type BookingSelection,
   type BookingSpecialist,
   type BookingStep,
@@ -56,11 +58,19 @@ export function OnlineBookingFlow({ lang }: { lang: Language }) {
   const canGoBack = stepIndex > 0 && !booked;
 
   function goBack() {
-    const previous = BOOKING_STEP_ORDER[stepIndex - 1];
+    // Parallel packages skip the specialist step, so Back from the date goes straight to the service.
+    const skipsSpecialist = step === "datetime" && selection.service !== undefined && isParallelPackage(selection.service);
+    const previous = skipsSpecialist ? "service" : BOOKING_STEP_ORDER[stepIndex - 1];
     if (previous) setStep(previous);
   }
 
   function chooseService(service: BookableService) {
+    if (isParallelPackage(service)) {
+      // Altegio assigns the people for parallel packages, so the choice is "any team member".
+      setSelection({ service, specialist: { id: SPECIALIST_ANY_ID, name: onlineBookingUi.anySpecialist[lang] } });
+      setStep("datetime");
+      return;
+    }
     setSelection({ service });
     setStep("specialist");
   }

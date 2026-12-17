@@ -39,9 +39,9 @@ export default async function DashboardLayout({
       <header className="relative flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-3 sm:px-6 lg:sticky lg:top-0 lg:h-svh lg:flex-col lg:items-stretch lg:justify-start lg:gap-8 lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:px-0 lg:py-8">
         <Link
           href="/admin"
-          className="grid gap-1 rounded-xl focus-visible:outline-2 focus-visible:outline-gold lg:px-3"
+          className="grid min-w-0 gap-1 rounded-xl focus-visible:outline-2 focus-visible:outline-gold lg:px-3"
         >
-          <BrandLogo lang="en" />
+          <BrandLogo lang="en" compact />
           <span className="text-xs tracking-[0.14em] text-espresso/60 uppercase">
             Content admin
           </span>
